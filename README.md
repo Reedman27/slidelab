@@ -1,5 +1,7 @@
 # SlideLab 0.4.2
 
+[![CI](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml/badge.svg)](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml)
+
 A cross-platform trombone simulation and acoustics application in C99 (SDL2).
 
 0.1 delivered the instrument model (continuous slide, independent valves, pitch engine, five profiles).
@@ -199,6 +201,10 @@ Real-time architecture:
 | `keymap` | defaults are consistent (no duplicate or reserved keys), file round trip for every default key name, partial files, every kind of error with line numbers, collision and swap handling |
 | `paramq` | mailbox semantics, 0.5 s two-thread stress with no torn or out-of-order snapshots |
 | `device` | opens the real SDL audio path (dummy driver), callback runs, sound reaches the output, release goes silent. Reports SKIPPED if no audio driver exists |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules. Version history is in [CHANGELOG.md](CHANGELOG.md) and the roadmap is in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Known limitations
 

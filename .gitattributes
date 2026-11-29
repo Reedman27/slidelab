@@ -1,0 +1,16 @@
+# Normalize line endings: LF in the repo, native on checkout where it matters
+* text=auto eol=lf
+
+*.c    text eol=lf diff=cpp
+*.h    text eol=lf diff=cpp
+*.md   text eol=lf diff=markdown
+*.json text eol=lf
+*.txt  text eol=lf
+*.sh   text eol=lf
+*.yml  text eol=lf
+
+# Binary files
+*.wav  binary
+*.bmp  binary
+*.png  binary
+*.ttf  binary
