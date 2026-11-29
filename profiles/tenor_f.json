@@ -1,0 +1,19 @@
+{
+  "name": "Tenor trombone (Bb/F attachment)",
+  "short_name": "Tenor F",
+  "key": "Bb",
+  "fundamental_hz": 58.2705,
+  "speed_of_sound_mps": 343.2,
+  "bore_mm": 13.9,
+  "bell_mm": 216,
+  "position_trim_cents": [0, 0, 0, 0, 0, 0, 0],
+  "valve_count": 1,
+  "valve_mode": "independent",
+  "valve1_name": "F",
+  "valve1_semitones": 5,
+  "valve1_trim_cents": 0,
+  "config0": "Bb",
+  "config1": "F",
+  "max_partial": 12,
+  "default_partial": 4
+}

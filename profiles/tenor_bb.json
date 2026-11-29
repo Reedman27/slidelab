@@ -1,0 +1,14 @@
+{
+  "name": "Tenor trombone (Bb, straight)",
+  "short_name": "Tenor",
+  "key": "Bb",
+  "fundamental_hz": 58.2705,
+  "speed_of_sound_mps": 343.2,
+  "bore_mm": 12.7,
+  "bell_mm": 203,
+  "position_trim_cents": [0, 0, 0, 0, 0, 0, 0],
+  "valve_count": 0,
+  "config0": "Bb",
+  "max_partial": 12,
+  "default_partial": 4
+}

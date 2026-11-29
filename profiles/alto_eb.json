@@ -1,0 +1,14 @@
+{
+  "name": "Alto trombone (Eb)",
+  "short_name": "Alto Eb",
+  "key": "Eb",
+  "fundamental_hz": 77.7817,
+  "speed_of_sound_mps": 343.2,
+  "bore_mm": 11.9,
+  "bell_mm": 178,
+  "position_trim_cents": [0, 0, 0, 0, 0, 0, 0],
+  "valve_count": 0,
+  "config0": "Eb",
+  "max_partial": 12,
+  "default_partial": 4
+}
