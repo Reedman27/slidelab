@@ -1,7 +1,7 @@
 # SlideLab project status
 
 **Version:** 0.4.2 (Milestones 1, 2 core, 3 and 4 profiles)
-**Updated:** 2026-11-29
+**Updated:** 2026-12-04
 
 ## Decisions
 - C99 only, SDL2 + SDL2_ttf, CMake/CTest. `slidelab_core` (pitch, synth, analysis, WAV) never touches SDL.
@@ -53,9 +53,26 @@ Run `./build/slidelab`, press **2**, **Space**, then:
   (`synth_harmonic_amplitudes()` in `src/synth.c`; the two numbers that matter are the dB-per-partial slope and
   the bell low-pass corner).
 - Does a fast slide sweep sound like a smooth glissando with no zipper noise?
+  *Measured 2026-12-04 (offline harness driving the real synth the way the app does: 60 Hz UI updates, 512-frame
+  callbacks):* the pitch reaches the right notes, but during a steady sweep its speed swings by about +-80 % around
+  the correct average (peaks 2.9x), because each 60 Hz update is a small step that the 6 ms smoothing follows almost
+  at once. If it sounds stepped, the knob is the `0.006` in `tau = ... ? 0.020 : 0.006;` in `render_sub()`
+  (`src/synth.c`). Measured trade-off for a 6-semitone sweep in 1 s (lag = how far the sound trails the slide):
+
+  | smoothing | speed variation | peak | lag |
+  |---|---|---|---|
+  | 6 ms (current) | 81 % | 2.9x | 19.8 ms |
+  | 10 ms | 52 % | 2.2x | 23.7 ms |
+  | 15 ms | 36 % | 1.8x | 28.7 ms |
+  | 20 ms | 28 % | 1.6x | 33.7 ms |
+
+  A linear ramp between updates was also tried and was no better than 10 ms smoothing (52 %, 27.4 ms lag): the
+  audio thread only sees new values at callback boundaries (every 10.7 ms), so it cannot tell when the UI actually
+  moved. The proper fix, if needed, is to timestamp the published parameters. Not changed: it needs ears first.
 
 ## Open items
-- Verify the build on the player's Fedora machine (sdl2-compat), and on Gentoo.
+- ~~Verify the build on the player's Fedora machine~~ built, tested (12/12) and run on Fedora 45 on 2026-12-04 after
+  fixing a compile error with SDL2_ttf 2.24; not yet listened to there. Gentoo still unbuilt.
 - Bass double-trigger illustration: the schematic shows the trigger buttons but draws no attachment tubing.
 - Real-instrument calibration of profile numbers (fundamental, valve semitones, position trims).
 - SDL cannot report device-level underruns; "overruns" only counts callbacks that exceeded their time budget.

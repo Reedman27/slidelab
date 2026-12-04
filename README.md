@@ -225,8 +225,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules. Ver
 - `overruns` counts callbacks that took longer than the buffer they produced. SDL does not report device-level
   underruns, so those are not counted.
 - Bore and bell values in profiles are still informational. Profile numbers are nominal; use calibration mode to adapt them to a real horn (the trims you save are only as good as your measurements).
-- Not yet built on Fedora or Gentoo by the developer; built and tested on Ubuntu 24.04 (SDL 2.30, GCC), including under
-  ASan/UBSan. Fedora font paths were added in 0.4.1 but have not been seen running on a real Fedora desktop.
+- Built and tested on Ubuntu 24.04 (SDL 2.30, GCC, incl. ASan/UBSan) and, since December 2026, on Fedora 45
+  (GCC 16, sdl2-compat 2.32, SDL2_ttf 2.24): 12/12 test suites pass, the window runs on X11 with the DejaVu font,
+  60 fps. On Fedora the sanitizer runtimes are separate packages (`sudo dnf install libasan libubsan`) and were not
+  installed, so the Fedora build has not been checked under ASan/UBSan. Nobody has *listened* to it on Fedora yet
+  (all audio checks so far used the dummy driver). Gentoo: not built.
 - Deferred from the spec's source tree: `tuning.c`, `harmonics.c`.
 - Calibration covers position and valve trims only. Sound settings are global, not per instrument. Key names follow SDL's
   naming and layout handling, so non-US keyboards may show different names for punctuation keys; `--dump-keys` always shows what SDL calls them on your machine.
