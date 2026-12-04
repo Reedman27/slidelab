@@ -164,6 +164,9 @@ Pitch (unchanged from 0.1):
   engaged. Independent bass valves simply add, so the combined "D" is about 8 cents flat of nominal; the dependent
   profile sets an exact D.
 - Calibration: `position_trim_cents[k]`, `valveN_trim_cents`. Cents are against 12-TET, A4 = 440 Hz.
+- Valve-side positions (shown in gold when a trigger is down): the slide point where the tube with valves, `L_main +
+  L_valves`, is `2^(k/12)` times longer, i.e. k semitones below that combination's open note. A Bb/F tenor fits 5 of them
+  on the slide (F to Db); low C would need slide past the 7th position.
 
 Sound (new):
 

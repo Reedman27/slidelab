@@ -95,5 +95,45 @@ int main(void)
     CHECK_NEAR(hz(&b, 0.5, 3, 4), hz(&b, 0.5, 3, 4), 0);
     CHECK(hz(&b, 0.5, 3, 4) < hz(&b, 0.5, 1, 4) && hz(&b, 0.5, 1, 4) < hz(&b, 0.5, 0, 4));
 
+    /* valve-side positions: where each semitone is in tune with the current valve combination */
+    {
+        static const double trims[7] = {0, 12, -20, 5, 30, -15, 40};   /* an uneven, calibrated slide */
+        InstrumentProfile tc = t, fc = tf;
+        char err[128];
+        double prev;
+        for (k = 0; k < 7; k++) { tc.position_trim_cents[k] = trims[k]; fc.position_trim_cents[k] = trims[k]; }
+        CHECK(profile_derive(&tc, err, sizeof err) == 0);
+        CHECK(profile_derive(&fc, err, sizeof err) == 0);
+
+        /* no valve: exactly the position markers, calibrated or not; nothing past the 7th */
+        for (k = 0; k < 7; k++) {
+            CHECK_NEAR(pitch_valve_position_s(&t, 0, k), slide_marker_s(&t, k), 1e-12);
+            CHECK_NEAR(pitch_valve_position_s(&tc, 0, k), slide_marker_s(&tc, k), 1e-12);
+        }
+        CHECK(pitch_valve_position_s(&t, 0, 7) < 0.0);
+        CHECK(pitch_valve_position_s(&t, 0, -1) < 0.0);
+
+        /* F side of a Bb/F tenor: F, E, Eb, D, Db in tune (also on the calibrated slide); low C is past the
+           7th position (it sounds ~32 cents sharp there), so a Bb/F tenor has 5 in-tune F-side positions */
+        for (k = 0; k <= 4; k++) {
+            double s = pitch_valve_position_s(&tf, 1, k), sc = pitch_valve_position_s(&fc, 1, k);
+            CHECK(s >= 0.0 && s <= 1.0);
+            CHECK_NEAR(cents(hz(&tf, s, 1, 2), hz(&tf, 0, 1, 2)), -100.0 * k, 0.01);
+            CHECK_NEAR(cents(hz(&fc, sc, 1, 2), hz(&fc, 0, 1, 2)), -100.0 * k, 0.01);
+        }
+        CHECK(pitch_valve_position_s(&tf, 1, 5) < 0.0);
+        /* F-side positions are further apart than Bb-side ones (longer tube: each semitone needs more slide) */
+        CHECK(pitch_valve_position_s(&tf, 1, 1) > slide_marker_s(&tf, 1));
+        prev = -1.0;
+        for (k = 0; k <= 4; k++) { double s = pitch_valve_position_s(&tf, 1, k); CHECK(s > prev); prev = s; }
+
+        /* dependent bass: Gb lever alone does nothing, so its positions are the Bb ones */
+        for (k = 0; k < 7; k++) CHECK_NEAR(pitch_valve_position_s(&bd, 2, k), slide_marker_s(&bd, k), 1e-12);
+        /* independent bass, both valves (D): in tune relative to its own open D, 4 positions reachable */
+        for (k = 0; k <= 3; k++)
+            CHECK_NEAR(cents(hz(&b, pitch_valve_position_s(&b, 3, k), 3, 2), hz(&b, 0, 3, 2)), -100.0 * k, 0.01);
+        CHECK(pitch_valve_position_s(&b, 3, 4) < 0.0);   /* Bb1 needs a fraction of a mm past the 7th */
+    }
+
     TEST_DONE();
 }

@@ -332,8 +332,23 @@ static void draw_trombone(UI *u, const App *app)
         fill(u, mx - 1, YC + 28, 2, 14, C_DIM);
         text(u, UI_FONT_SMALL, mx, YC + 44, C_DIM, 1, "%d", i + 1);
     }
+    /* with a valve engaged: gold ticks where that combination's positions are in tune (they are further
+       apart than the Bb ones, and fewer of them fit on the slide) */
+    if (valve_effective_mask(p, in->valves.mask) != 0) {
+        for (i = 0; i < SL_NUM_POSITIONS; i++) {
+            double vs = pitch_valve_position_s(p, in->valves.mask, i);
+            int mx;
+            if (vs < 0.0) break;
+            mx = TRACK_X0 + (int)lround(vs * TRACK_W) + BOW_W / 2;
+            fill(u, mx - 1, YC + 36, 3, 8, C_BRASSL);
+        }
+    }
     fill(u, bow_x, YC + 30, BOW_W, 10, C_BRASS);
-    text(u, UI_FONT_SMALL, TRACK_X0, YC + 66, C_DIM, 0, "positions (calibrated reference markers)");
+    if (valve_effective_mask(p, in->valves.mask) != 0)
+        text(u, UI_FONT_SMALL, TRACK_X0, YC + 66, C_DIM, 0, "positions: grey = %s side, gold = in tune with %s",
+             p->config_name[0], valve_config_label(p, in->valves.mask));
+    else
+        text(u, UI_FONT_SMALL, TRACK_X0, YC + 66, C_DIM, 0, "positions (calibrated reference markers)");
 
     /* triggers */
     if (p->valve_count == 0) {
@@ -380,14 +395,36 @@ static void draw_pitch_panel(UI *u, const App *app)
     mid = cx + (int)lround(cl / 50.0 * 230.0);
     fill(u, mid - 3, 536, 6, 34, cc);
 
-    /* the seven reference positions for the current valves and partial */
-    for (i = 0; i < SL_NUM_POSITIONS; i++) {
-        PitchResult pr;
-        int x = 40 + i * 66;
-        pitch_compute(p, slide_marker_s(p, i), in->valves.mask, in->partial, &pr);
-        text(u, UI_FONT_SMALL, x, 590, C_DIM, 0, "pos %d", i + 1);
-        text(u, UI_FONT_NORMAL, x, 604, C_TEXT, 0, "%s%d", pr.name, pr.octave);
-        text(u, UI_FONT_SMALL, x, 626, cents_color(pr.cents), 0, "%+.0f", pr.cents);
+    /* The positions for the current valves and partial. No valve: the seven reference markers. With a valve:
+       that combination's own in-tune positions (e.g. "F 1".."F 5"); ones past the 7th marker are marked. */
+    if (valve_effective_mask(p, in->valves.mask) == 0) {
+        for (i = 0; i < SL_NUM_POSITIONS; i++) {
+            PitchResult pr;
+            int x = 40 + i * 66;
+            pitch_compute(p, slide_marker_s(p, i), in->valves.mask, in->partial, &pr);
+            text(u, UI_FONT_SMALL, x, 590, C_DIM, 0, "pos %d", i + 1);
+            text(u, UI_FONT_NORMAL, x, 604, C_TEXT, 0, "%s%d", pr.name, pr.octave);
+            text(u, UI_FONT_SMALL, x, 626, cents_color(pr.cents), 0, "%+.0f", pr.cents);
+        }
+    } else {
+        const char *cfg = valve_config_label(p, in->valves.mask);
+        PitchResult open;
+        pitch_compute(p, 0.0, in->valves.mask, in->partial, &open);
+        for (i = 0; i < SL_NUM_POSITIONS; i++) {
+            PitchResult pr;
+            int x = 40 + i * 66;
+            double vs = pitch_valve_position_s(p, in->valves.mask, i);
+            text(u, UI_FONT_SMALL, x, 590, C_BRASS, 0, "%s %d", cfg, i + 1);
+            if (vs >= 0.0) {
+                pitch_compute(p, vs, in->valves.mask, in->partial, &pr);
+                text(u, UI_FONT_NORMAL, x, 604, C_TEXT, 0, "%s%d", pr.name, pr.octave);
+                text(u, UI_FONT_SMALL, x, 626, cents_color(pr.cents), 0, "%+.0f", pr.cents);
+            } else {
+                pitch_describe(open.freq_hz * exp2(-i / 12.0), &pr);   /* the note that would be there */
+                text(u, UI_FONT_NORMAL, x, 604, C_DIM, 0, "%s%d", pr.name, pr.octave);
+                text(u, UI_FONT_SMALL, x, 626, C_DIM, 0, "past 7");
+            }
+        }
     }
 }
 

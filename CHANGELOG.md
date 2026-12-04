@@ -15,6 +15,12 @@
 - **Fixed:** `--audio-buffer` values above 65535 wrapped silently (SDL keeps the size in 16 bits: 70000 became 4464,
   65536 became SDL's default). Values outside 32..8192 frames are now refused with a clear message and exit code 2.
   New CTest `cli_audio_buffer` runs the real executable (12 suites).
+- **New: valve-side positions.** With a trigger down, the position table now lists that combination's own in-tune
+  positions ("F 1".."F 5" on the Bb/F tenor: F, E, Eb, D, Db) instead of the notes at the Bb markers, and gold ticks
+  on the slide track show where they are. Positions past the 7th marker are shown greyed as "past 7" (e.g. low C on
+  F, which only exists ~32 cents sharp at 7th). New `pitch_valve_position_s()` (src/pitch.c), tested for exact
+  intonation with and without calibration trims; with no valve it equals the Bb markers, and the no-valve screen
+  is pixel-identical to before.
 - Docs: `docs/WALKTHROUGH.md` (startup to sound, through the real source) and `docs/EXERCISES.md` with three
   standalone practice programs in `docs/exercises/` (not built by CMake).
 
