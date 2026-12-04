@@ -123,6 +123,7 @@ int main(int argc, char **argv)
     UI ui;
     Uint64 prev, t_start;
     double freq;
+    unsigned long frames = 0;   /* frames drawn; reported by --run-seconds */
 
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
@@ -258,11 +259,16 @@ int main(int argc, char **argv)
         valve_animate(&app.inst.valves, dt);
         app_publish_audio(&app);
         ui_draw(&ui, &app);
+        frames++;
         SDL_Delay(2);
         if (opt_run > 0.0 && (double)(SDL_GetPerformanceCounter() - t_start) / freq >= opt_run) app.running = 0;
     }
     if (shot && opt_run > 0.0 && ui_save_screenshot(&ui, shot) != 0)
         fprintf(stderr, "slidelab: screenshot failed: %s\n", SDL_GetError());
+    if (opt_run > 0.0) {
+        double secs = (double)(SDL_GetPerformanceCounter() - t_start) / freq;
+        printf("video: %lu frames in %.1f s (%.0f fps)\n", frames, secs, secs > 0.0 ? frames / secs : 0.0);
+    }
     if (opt_run > 0.0 && app.audio) {
         AudioDiag d;
         audio_get_diag(app.audio, &d);

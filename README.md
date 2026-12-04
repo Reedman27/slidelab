@@ -147,7 +147,7 @@ listening tests and for diffing against recordings of a real horn. Example, teno
 ./build/slidelab --instrument 2 --partial 2 --breath 0.8 --wav bb2.wav --seconds 3
 ```
 
-`--run-seconds S` runs the normal loop for S seconds and prints the audio diagnostics; combined with
+`--run-seconds S` runs the normal loop for S seconds and prints the frame rate and the audio diagnostics; combined with
 `--screenshot` it captures a frame after the audio has been running. Headless smoke test (`--press` feeds key presses through the real input path, `|`-separated; use `--config-dir` so a test never touches your real files):
 
 ```sh

@@ -10,12 +10,28 @@ struct SDL_Window; struct SDL_Renderer;
 
 enum { UI_FONT_SMALL, UI_FONT_NORMAL, UI_FONT_LARGE, UI_FONT_HUGE, UI_FONT_COUNT };
 
+/* Rendered strings are kept as textures and reused while the same text is drawn again (see text() in ui.c).
+ * The screen shows about 100 strings; changing ones (Hz, load) age out of the least-recently-used slots. */
+#define UI_TEXT_CACHE     256
+#define UI_TEXT_CACHE_LEN 128    /* longer strings are drawn without caching */
+
+typedef struct UITextEntry {
+    SDL_Texture  *tex;           /* NULL = free slot */
+    unsigned long hash;          /* of font, colour and text: a quick first comparison */
+    unsigned long last_used;     /* UI.frame when last drawn */
+    int           font, w, h;
+    SDL_Color     color;
+    char          str[UI_TEXT_CACHE_LEN];
+} UITextEntry;
+
 typedef struct UI {
     struct SDL_Window   *win;
     struct SDL_Renderer *r;
     TTF_Font            *font[UI_FONT_COUNT];
     int                  has_flat;   /* font has U+266D */
     int                  w, h;
+    unsigned long        frame;      /* incremented by ui_draw() */
+    UITextEntry          text_cache[UI_TEXT_CACHE];
 } UI;
 
 int  ui_init(UI *ui, int software, char *err, size_t errcap);

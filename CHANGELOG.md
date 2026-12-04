@@ -5,6 +5,13 @@
   `typedef struct _TTF_Font TTF_Font;` itself, guessing SDL_ttf's private struct name; SDL2_ttf 2.24 renamed it to
   `struct TTF_Font`, so the two declarations conflicted ("conflicting types for 'TTF_Font'"). `ui.h` now includes
   `<SDL_ttf.h>` and uses the library's own declaration. First build and full test run on Fedora: 11/11 suites pass.
+- **Faster: the UI uses less than half the CPU.** Measured on a Ryzen 5 / Radeon 610M laptop at 60 fps with a note
+  sounding: 35-37 % of one core before, 15-16 % after. Every string on screen (about 100 per frame) was rasterised
+  with FreeType, uploaded to the GPU and destroyed again every frame; skipping text entirely dropped the load to 10 %,
+  so text was ~70 % of the cost. Rendered strings are now cached as textures (256-entry least-recently-used cache in
+  `UI`, see `text_lookup()` in `src/ui.c`). Output is pixel-identical (seven reference screenshots compared byte for
+  byte, also with the cache forced down to 8 entries so that every frame evicts).
+- `--run-seconds` also prints the frame count and rate (`video: N frames in S s (F fps)`).
 
 ## 0.4.2 - the static is gone
 - **Fixed: the sound was staticy.** Measured on a rendered note, the breath noise sat only ~26 dB under the tone and
