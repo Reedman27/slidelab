@@ -123,6 +123,7 @@ int main(int argc, char **argv)
     UI ui;
     Uint64 prev, t_start;
     double freq;
+    unsigned long frames = 0;   /* frames drawn; reported by --run-seconds */
 
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
@@ -153,6 +154,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--seconds") && i + 1 < argc) opt_seconds = atof(argv[++i]);
         else if (!strcmp(argv[i], "--run-seconds") && i + 1 < argc) opt_run = atof(argv[++i]);
         else { fprintf(stderr, "unknown argument: %s\n", argv[i]); usage(); return 2; }
+    }
+    /* SDL stores the buffer size in a 16-bit field: a larger value would silently wrap (70000 -> 4464). */
+    if (opt_buffer < 32 || opt_buffer > 8192) {
+        fprintf(stderr, "slidelab: --audio-buffer must be 32..8192 frames (got %d)\n", opt_buffer);
+        return 2;
     }
 
     dir = find_profile_dir(profile_arg);
@@ -258,11 +264,16 @@ int main(int argc, char **argv)
         valve_animate(&app.inst.valves, dt);
         app_publish_audio(&app);
         ui_draw(&ui, &app);
+        frames++;
         SDL_Delay(2);
         if (opt_run > 0.0 && (double)(SDL_GetPerformanceCounter() - t_start) / freq >= opt_run) app.running = 0;
     }
     if (shot && opt_run > 0.0 && ui_save_screenshot(&ui, shot) != 0)
         fprintf(stderr, "slidelab: screenshot failed: %s\n", SDL_GetError());
+    if (opt_run > 0.0) {
+        double secs = (double)(SDL_GetPerformanceCounter() - t_start) / freq;
+        printf("video: %lu frames in %.1f s (%.0f fps)\n", frames, secs, secs > 0.0 ? frames / secs : 0.0);
+    }
     if (opt_run > 0.0 && app.audio) {
         AudioDiag d;
         audio_get_diag(app.audio, &d);

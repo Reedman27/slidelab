@@ -147,7 +147,7 @@ listening tests and for diffing against recordings of a real horn. Example, teno
 ./build/slidelab --instrument 2 --partial 2 --breath 0.8 --wav bb2.wav --seconds 3
 ```
 
-`--run-seconds S` runs the normal loop for S seconds and prints the audio diagnostics; combined with
+`--run-seconds S` runs the normal loop for S seconds and prints the frame rate and the audio diagnostics; combined with
 `--screenshot` it captures a frame after the audio has been running. Headless smoke test (`--press` feeds key presses through the real input path, `|`-separated; use `--config-dir` so a test never touches your real files):
 
 ```sh
@@ -164,6 +164,9 @@ Pitch (unchanged from 0.1):
   engaged. Independent bass valves simply add, so the combined "D" is about 8 cents flat of nominal; the dependent
   profile sets an exact D.
 - Calibration: `position_trim_cents[k]`, `valveN_trim_cents`. Cents are against 12-TET, A4 = 440 Hz.
+- Valve-side positions (shown in gold when a trigger is down): the slide point where the tube with valves, `L_main +
+  L_valves`, is `2^(k/12)` times longer, i.e. k semitones below that combination's open note. A Bb/F tenor fits 5 of them
+  on the slide (F to Db); low C would need slide past the 7th position.
 
 Sound (new):
 
@@ -189,7 +192,7 @@ Real-time architecture:
 
 ## Tests
 
-`ctest` runs eleven suites:
+`ctest` runs twelve suites:
 
 | Suite | Checks |
 | --- | --- |
@@ -201,6 +204,14 @@ Real-time architecture:
 | `keymap` | defaults are consistent (no duplicate or reserved keys), file round trip for every default key name, partial files, every kind of error with line numbers, collision and swap handling |
 | `paramq` | mailbox semantics, 0.5 s two-thread stress with no torn or out-of-order snapshots |
 | `device` | opens the real SDL audio path (dummy driver), callback runs, sound reaches the output, release goes silent. Reports SKIPPED if no audio driver exists |
+| `cli_audio_buffer` | the real executable refuses an out-of-range `--audio-buffer` instead of silently wrapping it |
+
+## Learning the code
+
+[docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) follows one run of SlideLab from `main()` to the speaker through the real
+source, explaining the C along the way (return types and `void`, pointers and `const`, structs, bitmasks, headers,
+compiling and linking, the real-time audio rules). [docs/EXERCISES.md](docs/EXERCISES.md) has graded exercises on the
+same code, including small deliberately broken programs in `docs/exercises/` (not part of the build).
 
 ## Contributing
 
@@ -217,8 +228,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules. Ver
 - `overruns` counts callbacks that took longer than the buffer they produced. SDL does not report device-level
   underruns, so those are not counted.
 - Bore and bell values in profiles are still informational. Profile numbers are nominal; use calibration mode to adapt them to a real horn (the trims you save are only as good as your measurements).
-- Not yet built on Fedora or Gentoo by the developer; built and tested on Ubuntu 24.04 (SDL 2.30, GCC), including under
-  ASan/UBSan. Fedora font paths were added in 0.4.1 but have not been seen running on a real Fedora desktop.
+- Built and tested on Ubuntu 24.04 (SDL 2.30, GCC, incl. ASan/UBSan) and, since December 2026, on Fedora 45
+  (GCC 16, sdl2-compat 2.32, SDL2_ttf 2.24): 12/12 test suites pass, the window runs on X11 with the DejaVu font,
+  60 fps. On Fedora the sanitizer runtimes are separate packages (`sudo dnf install libasan libubsan`) and were not
+  installed, so the Fedora build has not been checked under ASan/UBSan. Nobody has *listened* to it on Fedora yet
+  (all audio checks so far used the dummy driver). Gentoo: not built.
 - Deferred from the spec's source tree: `tuning.c`, `harmonics.c`.
 - Calibration covers position and valve trims only. Sound settings are global, not per instrument. Key names follow SDL's
   naming and layout handling, so non-US keyboards may show different names for punctuation keys; `--dump-keys` always shows what SDL calls them on your machine.

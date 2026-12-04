@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+- **Fixed: did not compile on Fedora 45** (SDL2_ttf 2.24). `include/ui.h` declared
+  `typedef struct _TTF_Font TTF_Font;` itself, guessing SDL_ttf's private struct name; SDL2_ttf 2.24 renamed it to
+  `struct TTF_Font`, so the two declarations conflicted ("conflicting types for 'TTF_Font'"). `ui.h` now includes
+  `<SDL_ttf.h>` and uses the library's own declaration. First build and full test run on Fedora: 11/11 suites pass.
+- **Faster: the UI uses less than half the CPU.** Measured on a Ryzen 5 / Radeon 610M laptop at 60 fps with a note
+  sounding: 35-37 % of one core before, 15-16 % after. Every string on screen (about 100 per frame) was rasterised
+  with FreeType, uploaded to the GPU and destroyed again every frame; skipping text entirely dropped the load to 10 %,
+  so text was ~70 % of the cost. Rendered strings are now cached as textures (256-entry least-recently-used cache in
+  `UI`, see `text_lookup()` in `src/ui.c`). Output is pixel-identical (seven reference screenshots compared byte for
+  byte, also with the cache forced down to 8 entries so that every frame evicts).
+- `--run-seconds` also prints the frame count and rate (`video: N frames in S s (F fps)`).
+- **Fixed:** `--audio-buffer` values above 65535 wrapped silently (SDL keeps the size in 16 bits: 70000 became 4464,
+  65536 became SDL's default). Values outside 32..8192 frames are now refused with a clear message and exit code 2.
+  New CTest `cli_audio_buffer` runs the real executable (12 suites).
+- **New: valve-side positions.** With a trigger down, the position table now lists that combination's own in-tune
+  positions ("F 1".."F 5" on the Bb/F tenor: F, E, Eb, D, Db) instead of the notes at the Bb markers, and gold ticks
+  on the slide track show where they are. Positions past the 7th marker are shown greyed as "past 7" (e.g. low C on
+  F, which only exists ~32 cents sharp at 7th). New `pitch_valve_position_s()` (src/pitch.c), tested for exact
+  intonation with and without calibration trims; with no valve it equals the Bb markers, and the no-valve screen
+  is pixel-identical to before.
+- Docs: `docs/WALKTHROUGH.md` (startup to sound, through the real source) and `docs/EXERCISES.md` with three
+  standalone practice programs in `docs/exercises/` (not built by CMake).
+
 ## 0.4.2 - the static is gone
 - **Fixed: the sound was staticy.** Measured on a rendered note, the breath noise sat only ~26 dB under the tone and
   reached all the way up to 24 kHz: a steady hiss like radio static. It is now band-limited to roughly 400 Hz-2.5 kHz

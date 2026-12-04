@@ -67,6 +67,49 @@ static void prettify(const UI *u, const char *src, char *dst, size_t cap)
     dst[o] = '\0';
 }
 
+/* FNV-1a hash of what a cached text texture depends on: font, colour and the string. */
+static unsigned long text_hash(int font, SDL_Color c, const char *str)
+{
+    unsigned long h = 2166136261u;
+    unsigned char key[5];
+    int i;
+    key[0] = (unsigned char)font; key[1] = c.r; key[2] = c.g; key[3] = c.b; key[4] = c.a;
+    for (i = 0; i < 5; i++) h = (h ^ key[i]) * 16777619u;
+    for (; *str; str++) h = (h ^ (unsigned char)*str) * 16777619u;
+    return h;
+}
+
+/* Returns the cached texture for this text, rendering it (and evicting the least recently used entry) on a
+ * miss. NULL if it cannot be rendered. Rasterising text with FreeType and uploading it to the GPU is by far
+ * the most expensive part of a frame, and almost every string is the same as in the previous frame. */
+static UITextEntry *text_lookup(UI *u, int font, SDL_Color c, const char *str)
+{
+    unsigned long h = text_hash(font, c, str);
+    UITextEntry *e, *victim = &u->text_cache[0];
+    SDL_Surface *s;
+    int i;
+    for (i = 0; i < UI_TEXT_CACHE; i++) {
+        e = &u->text_cache[i];
+        if (e->tex && e->hash == h && e->font == font && e->color.r == c.r && e->color.g == c.g &&
+            e->color.b == c.b && e->color.a == c.a && strcmp(e->str, str) == 0) {
+            e->last_used = u->frame;
+            return e;
+        }
+        if (!e->tex) victim = e;                                   /* prefer a free slot */
+        else if (victim->tex && e->last_used < victim->last_used) victim = e;
+    }
+    s = TTF_RenderUTF8_Blended(u->font[font], str, c);
+    if (!s) return NULL;
+    if (victim->tex) SDL_DestroyTexture(victim->tex);
+    victim->tex = SDL_CreateTextureFromSurface(u->r, s);
+    victim->w = s->w; victim->h = s->h;
+    SDL_FreeSurface(s);
+    if (!victim->tex) return NULL;
+    victim->hash = h; victim->font = font; victim->color = c; victim->last_used = u->frame;
+    snprintf(victim->str, sizeof victim->str, "%s", str);
+    return victim;
+}
+
 /* align: 0 left, 1 centre, 2 right */
 static void text(UI *u, int font, int x, int y, SDL_Color c, int align, const char *fmt, ...)
 {
@@ -75,15 +118,26 @@ static void text(UI *u, int font, int x, int y, SDL_Color c, int align, const ch
     SDL_Surface *s;
     SDL_Texture *t;
     SDL_Rect d;
+    UITextEntry *e;
     if (!u->font[font]) return;
     va_start(ap, fmt);
     vsnprintf(raw, sizeof raw, fmt, ap);
     va_end(ap);
     prettify(u, raw, buf, sizeof buf);
-    s = TTF_RenderUTF8_Blended(u->font[font], buf, c);
+    d.x = x; d.y = y;
+    if (strlen(buf) < UI_TEXT_CACHE_LEN) {
+        e = text_lookup(u, font, c, buf);
+        if (!e) return;
+        d.w = e->w; d.h = e->h;
+        if (align == 1) d.x -= d.w / 2;
+        else if (align == 2) d.x -= d.w;
+        SDL_RenderCopy(u->r, e->tex, NULL, &d);
+        return;
+    }
+    s = TTF_RenderUTF8_Blended(u->font[font], buf, c);    /* too long to cache: render, draw, free */
     if (!s) return;
     t = SDL_CreateTextureFromSurface(u->r, s);
-    d.x = x; d.y = y; d.w = s->w; d.h = s->h;
+    d.w = s->w; d.h = s->h;
     if (align == 1) d.x -= s->w / 2;
     else if (align == 2) d.x -= s->w;
     if (t) { SDL_RenderCopy(u->r, t, NULL, &d); SDL_DestroyTexture(t); }
@@ -191,6 +245,8 @@ int ui_init(UI *ui, int software, char *err, size_t errcap)
 void ui_shutdown(UI *ui)
 {
     int i;
+    for (i = 0; i < UI_TEXT_CACHE; i++)              /* textures belong to the renderer: free them first */
+        if (ui->text_cache[i].tex) { SDL_DestroyTexture(ui->text_cache[i].tex); ui->text_cache[i].tex = NULL; }
     for (i = 0; i < UI_FONT_COUNT; i++) if (ui->font[i]) TTF_CloseFont(ui->font[i]);
     if (ui->r) SDL_DestroyRenderer(ui->r);
     if (ui->win) SDL_DestroyWindow(ui->win);
@@ -276,8 +332,23 @@ static void draw_trombone(UI *u, const App *app)
         fill(u, mx - 1, YC + 28, 2, 14, C_DIM);
         text(u, UI_FONT_SMALL, mx, YC + 44, C_DIM, 1, "%d", i + 1);
     }
+    /* with a valve engaged: gold ticks where that combination's positions are in tune (they are further
+       apart than the Bb ones, and fewer of them fit on the slide) */
+    if (valve_effective_mask(p, in->valves.mask) != 0) {
+        for (i = 0; i < SL_NUM_POSITIONS; i++) {
+            double vs = pitch_valve_position_s(p, in->valves.mask, i);
+            int mx;
+            if (vs < 0.0) break;
+            mx = TRACK_X0 + (int)lround(vs * TRACK_W) + BOW_W / 2;
+            fill(u, mx - 1, YC + 36, 3, 8, C_BRASSL);
+        }
+    }
     fill(u, bow_x, YC + 30, BOW_W, 10, C_BRASS);
-    text(u, UI_FONT_SMALL, TRACK_X0, YC + 66, C_DIM, 0, "positions (calibrated reference markers)");
+    if (valve_effective_mask(p, in->valves.mask) != 0)
+        text(u, UI_FONT_SMALL, TRACK_X0, YC + 66, C_DIM, 0, "positions: grey = %s side, gold = in tune with %s",
+             p->config_name[0], valve_config_label(p, in->valves.mask));
+    else
+        text(u, UI_FONT_SMALL, TRACK_X0, YC + 66, C_DIM, 0, "positions (calibrated reference markers)");
 
     /* triggers */
     if (p->valve_count == 0) {
@@ -324,14 +395,36 @@ static void draw_pitch_panel(UI *u, const App *app)
     mid = cx + (int)lround(cl / 50.0 * 230.0);
     fill(u, mid - 3, 536, 6, 34, cc);
 
-    /* the seven reference positions for the current valves and partial */
-    for (i = 0; i < SL_NUM_POSITIONS; i++) {
-        PitchResult pr;
-        int x = 40 + i * 66;
-        pitch_compute(p, slide_marker_s(p, i), in->valves.mask, in->partial, &pr);
-        text(u, UI_FONT_SMALL, x, 590, C_DIM, 0, "pos %d", i + 1);
-        text(u, UI_FONT_NORMAL, x, 604, C_TEXT, 0, "%s%d", pr.name, pr.octave);
-        text(u, UI_FONT_SMALL, x, 626, cents_color(pr.cents), 0, "%+.0f", pr.cents);
+    /* The positions for the current valves and partial. No valve: the seven reference markers. With a valve:
+       that combination's own in-tune positions (e.g. "F 1".."F 5"); ones past the 7th marker are marked. */
+    if (valve_effective_mask(p, in->valves.mask) == 0) {
+        for (i = 0; i < SL_NUM_POSITIONS; i++) {
+            PitchResult pr;
+            int x = 40 + i * 66;
+            pitch_compute(p, slide_marker_s(p, i), in->valves.mask, in->partial, &pr);
+            text(u, UI_FONT_SMALL, x, 590, C_DIM, 0, "pos %d", i + 1);
+            text(u, UI_FONT_NORMAL, x, 604, C_TEXT, 0, "%s%d", pr.name, pr.octave);
+            text(u, UI_FONT_SMALL, x, 626, cents_color(pr.cents), 0, "%+.0f", pr.cents);
+        }
+    } else {
+        const char *cfg = valve_config_label(p, in->valves.mask);
+        PitchResult open;
+        pitch_compute(p, 0.0, in->valves.mask, in->partial, &open);
+        for (i = 0; i < SL_NUM_POSITIONS; i++) {
+            PitchResult pr;
+            int x = 40 + i * 66;
+            double vs = pitch_valve_position_s(p, in->valves.mask, i);
+            text(u, UI_FONT_SMALL, x, 590, C_BRASS, 0, "%s %d", cfg, i + 1);
+            if (vs >= 0.0) {
+                pitch_compute(p, vs, in->valves.mask, in->partial, &pr);
+                text(u, UI_FONT_NORMAL, x, 604, C_TEXT, 0, "%s%d", pr.name, pr.octave);
+                text(u, UI_FONT_SMALL, x, 626, cents_color(pr.cents), 0, "%+.0f", pr.cents);
+            } else {
+                pitch_describe(open.freq_hz * exp2(-i / 12.0), &pr);   /* the note that would be there */
+                text(u, UI_FONT_NORMAL, x, 604, C_DIM, 0, "%s%d", pr.name, pr.octave);
+                text(u, UI_FONT_SMALL, x, 626, C_DIM, 0, "past 7");
+            }
+        }
     }
 }
 
@@ -546,6 +639,7 @@ static void draw_scope_and_spectrum(UI *u, const App *app)
 
 void ui_draw(UI *u, const App *app)
 {
+    u->frame++;
     fill(u, 0, 0, u->w, u->h, C_BG);
     draw_header(u, app);
     fill(u, 20, PANEL_Y, 1060, PANEL_H, C_PANEL);
