@@ -1,9 +1,12 @@
 #ifndef SLIDELAB_UI_H
 #define SLIDELAB_UI_H
 #include <stddef.h>
+#include <SDL_ttf.h>   /* TTF_Font: use the library's own declaration; its hidden struct tag
+                          changed between SDL2_ttf versions (_TTF_Font -> TTF_Font), so a
+                          hand-written forward declaration breaks the build on newer systems. */
 #include "app.h"
 
-struct SDL_Window; struct SDL_Renderer; typedef struct _TTF_Font TTF_Font;
+struct SDL_Window; struct SDL_Renderer;
 
 enum { UI_FONT_SMALL, UI_FONT_NORMAL, UI_FONT_LARGE, UI_FONT_HUGE, UI_FONT_COUNT };
 

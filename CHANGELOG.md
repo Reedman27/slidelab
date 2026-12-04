@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- **Fixed: did not compile on Fedora 45** (SDL2_ttf 2.24). `include/ui.h` declared
+  `typedef struct _TTF_Font TTF_Font;` itself, guessing SDL_ttf's private struct name; SDL2_ttf 2.24 renamed it to
+  `struct TTF_Font`, so the two declarations conflicted ("conflicting types for 'TTF_Font'"). `ui.h` now includes
+  `<SDL_ttf.h>` and uses the library's own declaration. First build and full test run on Fedora: 11/11 suites pass.
+
 ## 0.4.2 - the static is gone
 - **Fixed: the sound was staticy.** Measured on a rendered note, the breath noise sat only ~26 dB under the tone and
   reached all the way up to 24 kHz: a steady hiss like radio static. It is now band-limited to roughly 400 Hz-2.5 kHz
