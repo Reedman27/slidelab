@@ -75,6 +75,12 @@ Do these on a practice branch.
     `0.0583` mean in semitones? (`diff` is in octaves: multiply by 12.) Which musical action uses the
     20 ms branch? Hint: look at what `app_change_partial()` changes.
 
+11b. Press **3** (tenor with F) and **F**. The gold ticks on the track get further apart toward the 7th
+    position. Using the formula in `pitch_valve_position_s()` (src/pitch.c), explain why each F-side semitone
+    needs *more* slide than the one before, and why the F-side positions are further apart than the grey Bb
+    ones. Then: why does the function `return -1.0` for `semitones = 5` on this instrument? (Try
+    `--instrument 3 --valves 1 --slide 1 --partial 2 --wav /tmp/x.wav --seconds 0.1`.)
+
 ## Level 4: the broken programs in `exercises/`
 
 Each file says at the top how to build it and what it should print. For each one: build it, **copy the
