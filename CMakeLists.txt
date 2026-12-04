@@ -83,5 +83,10 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME app_cal COMMAND test_app_cal)
 
+# Command line, through the real executable: out-of-range values must be refused with a clear message
+# (SDL keeps the audio buffer size in 16 bits, so 70000 used to wrap silently to 4464).
+add_test(NAME cli_audio_buffer COMMAND slidelab --audio-buffer 70000)
+set_tests_properties(cli_audio_buffer PROPERTIES TIMEOUT 10 PASS_REGULAR_EXPRESSION "--audio-buffer must be 32\\.\\.8192 frames")
+
 # test_device exits 77 when no audio driver is usable: report that as SKIPPED, not FAILED.
 set_tests_properties(device PROPERTIES SKIP_RETURN_CODE 77)

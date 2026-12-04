@@ -189,7 +189,7 @@ Real-time architecture:
 
 ## Tests
 
-`ctest` runs eleven suites:
+`ctest` runs twelve suites:
 
 | Suite | Checks |
 | --- | --- |
@@ -201,6 +201,7 @@ Real-time architecture:
 | `keymap` | defaults are consistent (no duplicate or reserved keys), file round trip for every default key name, partial files, every kind of error with line numbers, collision and swap handling |
 | `paramq` | mailbox semantics, 0.5 s two-thread stress with no torn or out-of-order snapshots |
 | `device` | opens the real SDL audio path (dummy driver), callback runs, sound reaches the output, release goes silent. Reports SKIPPED if no audio driver exists |
+| `cli_audio_buffer` | the real executable refuses an out-of-range `--audio-buffer` instead of silently wrapping it |
 
 ## Contributing
 

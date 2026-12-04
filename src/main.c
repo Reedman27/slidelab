@@ -155,6 +155,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--run-seconds") && i + 1 < argc) opt_run = atof(argv[++i]);
         else { fprintf(stderr, "unknown argument: %s\n", argv[i]); usage(); return 2; }
     }
+    /* SDL stores the buffer size in a 16-bit field: a larger value would silently wrap (70000 -> 4464). */
+    if (opt_buffer < 32 || opt_buffer > 8192) {
+        fprintf(stderr, "slidelab: --audio-buffer must be 32..8192 frames (got %d)\n", opt_buffer);
+        return 2;
+    }
 
     dir = find_profile_dir(profile_arg);
     if (!dir) { fprintf(stderr, "slidelab: cannot find instrument profiles (use --profiles DIR or SLIDELAB_PROFILES)\n"); return 1; }
