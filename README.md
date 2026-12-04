@@ -203,6 +203,13 @@ Real-time architecture:
 | `device` | opens the real SDL audio path (dummy driver), callback runs, sound reaches the output, release goes silent. Reports SKIPPED if no audio driver exists |
 | `cli_audio_buffer` | the real executable refuses an out-of-range `--audio-buffer` instead of silently wrapping it |
 
+## Learning the code
+
+[docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) follows one run of SlideLab from `main()` to the speaker through the real
+source, explaining the C along the way (return types and `void`, pointers and `const`, structs, bitmasks, headers,
+compiling and linking, the real-time audio rules). [docs/EXERCISES.md](docs/EXERCISES.md) has graded exercises on the
+same code, including small deliberately broken programs in `docs/exercises/` (not part of the build).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules. Version history is in [CHANGELOG.md](CHANGELOG.md) and the roadmap is in [PROJECT_STATUS.md](PROJECT_STATUS.md).

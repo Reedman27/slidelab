@@ -15,6 +15,8 @@
 - **Fixed:** `--audio-buffer` values above 65535 wrapped silently (SDL keeps the size in 16 bits: 70000 became 4464,
   65536 became SDL's default). Values outside 32..8192 frames are now refused with a clear message and exit code 2.
   New CTest `cli_audio_buffer` runs the real executable (12 suites).
+- Docs: `docs/WALKTHROUGH.md` (startup to sound, through the real source) and `docs/EXERCISES.md` with three
+  standalone practice programs in `docs/exercises/` (not built by CMake).
 
 ## 0.4.2 - the static is gone
 - **Fixed: the sound was staticy.** Measured on a rendered note, the breath noise sat only ~26 dB under the tone and
