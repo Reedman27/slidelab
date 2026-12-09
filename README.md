@@ -1,12 +1,25 @@
-# SlideLab 0.4.2
+# SlideLab
 
 [![CI](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml/badge.svg)](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-0.4.2-blue)
+![Language: C99 + SDL2](https://img.shields.io/badge/language-C99%20%2B%20SDL2-555555)
 
-A cross-platform trombone simulation and acoustics application in C99 (SDL2).
+**SlideLab is a cross-platform trombone simulation and acoustics application**
+written in C99 with SDL2. Work the slide, press the valves, push some air, and
+hear (and see) what the horn does.
 
-0.1 delivered the instrument model (continuous slide, independent valves, pitch engine, five profiles).
-**0.2 adds sound**: an additive brass synthesizer on a real-time SDL2 audio callback, breath / dynamics /
-tone / vibrato / articulation controls, a live waveform and spectrum display, and audio diagnostics.
+| | |
+|---|---|
+| **Play it** | Build on [Fedora](#build-on-fedora) or [Gentoo](#build-on-gentoo), then read [Playing it](#playing-it) and [Controls](#controls) |
+| **Tune it** | [Calibrating to your own horn](#calibrating-to-your-own-horn) · [Instruments](#instruments-profilesjson) |
+| **Build on it** | [Acoustic model](#acoustic-model) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Project status](PROJECT_STATUS.md) |
+
+0.1 delivered the instrument model (continuous slide, independent valves, pitch
+engine, five profiles). **0.2 added sound**: an additive brass synthesizer on a
+real-time SDL2 audio callback, breath / dynamics / tone / vibrato / articulation
+controls, a live waveform and spectrum display, and audio diagnostics.
+
+---
 
 ## Build on Fedora
 
@@ -39,6 +52,8 @@ Install: `cmake --install build --prefix ~/.local`
 If the sound is routed oddly (PipeWire / PulseAudio / ALSA), SDL picks the driver; override with
 `SDL_AUDIODRIVER=pipewire|pulseaudio|alsa ./build/slidelab`. If the sound crackles or clicks (as opposed to a steady hiss), the buffer is probably running dry: try `--audio-buffer 1024`,
 and `--run-seconds 10` prints the callback load and overrun count.
+
+---
 
 ## Playing it
 
@@ -154,6 +169,8 @@ listening tests and for diffing against recordings of a real horn. Example, teno
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./build/slidelab --config-dir /tmp/sl --instrument 4 --press 'F|G|Space|A' --run-seconds 2 --screenshot out.bmp
 ```
 
+---
+
 ## Acoustic model
 
 Pitch (unchanged from 0.1):
@@ -213,9 +230,7 @@ source, explaining the C along the way (return types and `void`, pointers and `c
 compiling and linking, the real-time audio rules). [docs/EXERCISES.md](docs/EXERCISES.md) has graded exercises on the
 same code, including small deliberately broken programs in `docs/exercises/` (not part of the build).
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules. Version history is in [CHANGELOG.md](CHANGELOG.md) and the roadmap is in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+---
 
 ## Known limitations
 
@@ -236,3 +251,49 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules. Ver
 - Deferred from the spec's source tree: `tuning.c`, `harmonics.c`.
 - Calibration covers position and valve trims only. Sound settings are global, not per instrument. Key names follow SDL's
   naming and layout handling, so non-US keyboards may show different names for punctuation keys; `--dump-keys` always shows what SDL calls them on your machine.
+
+---
+
+## Development & AI Assistance
+
+SlideLab was developed with substantial assistance from Anthropic's Claude AI
+models.
+
+These models assisted with software architecture, implementation, debugging,
+code reviews, testing, documentation, and ongoing development.
+
+The project is maintained by Reedman27, who directs development, makes project
+decisions, reviews changes, and tests the results.
+
+AI-assisted development is an important part of the project's workflow, with
+changes subject to testing and review.
+
+*SlideLab is an independent project. It is not affiliated with, sponsored by,
+or endorsed by Anthropic.*
+
+---
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and coding rules.
+Version history is in [CHANGELOG.md](CHANGELOG.md) and the roadmap is in
+[PROJECT_STATUS.md](PROJECT_STATUS.md). Reports from people who actually play
+trombone are especially welcome.
+
+## Bugs and support
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/Reedman27/slidelab/issues).
+- SlideLab is a personal project maintained in spare time. Help is best-effort
+  and there's no support SLA.
+
+## Project status
+
+SlideLab is actively developed. The test suites pass on Ubuntu 24.04 and
+Fedora 45, but nobody has listened to it critically yet; see
+[Known limitations](#known-limitations).
+
+## License and credits
+
+No license file has been added to this repository yet, so all rights are
+reserved by Reedman27 until one is. © 2026 Reedman27.
