@@ -258,7 +258,7 @@ same code, including small deliberately broken programs in `docs/exercises/` (no
 ## Development & AI Assistance
 
 SlideLab was developed with substantial assistance from Anthropic's Claude AI
-models.
+models, Claude Opus.
 
 These models assisted with software architecture, implementation, debugging,
 code reviews, testing, documentation, and ongoing development.
