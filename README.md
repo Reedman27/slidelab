@@ -15,10 +15,16 @@ hear (and see) what the horn does.
 | **Tune it** | [Calibrating to your own horn](#calibrating-to-your-own-horn) · [Instruments](#instruments-profilesjson) |
 | **Build on it** | [Acoustic model](#acoustic-model) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Project status](PROJECT_STATUS.md) |
 
-0.1 delivered the instrument model (continuous slide, independent valves, pitch
-engine, five profiles). **0.2 added sound**: an additive brass synthesizer on a
-real-time SDL2 audio callback, breath / dynamics / tone / vibrato / articulation
-controls, a live waveform and spectrum display, and audio diagnostics.
+What's in it today:
+
+- **The instrument model** (0.1): continuous slide, independent valves, a pitch engine and five instrument profiles
+  from alto to bass double-valve.
+- **Sound** (0.2): an additive brass synthesizer on a real-time SDL2 audio callback, with breath, dynamics, tone,
+  vibrato and articulation controls, a live waveform and spectrum display, and audio diagnostics. 0.4.2 removed the
+  static and grit from the tone.
+- **Calibration to your own horn** (0.3): per-instrument position and valve trims, saved between runs.
+- **Your own keys and saved sound settings** (0.4): every key except 1-9 and the calibration keys can be rebound in `keys.conf`, and sound settings
+  and the last instrument are remembered.
 
 ---
 
@@ -149,12 +155,15 @@ the selected trim, **Delete** resets all of this instrument's trims, **C** leave
 ## Command line
 
 ```
-slidelab [--instrument N] [--slide S] [--valves MASK] [--partial N]
+slidelab [--profiles DIR] [--instrument N] [--slide S] [--valves MASK] [--partial N]
          [--no-audio] [--sample-rate HZ] [--audio-buffer FRAMES] [--sound]
          [--breath B] [--tone T] [--vibrato 0|1] [--tongued 0|1] [--attack-ms MS] [--release-ms MS]
          [--wav FILE.wav [--seconds S]] [--run-seconds S] [--screenshot FILE.bmp]
          [--config-dir DIR] [--no-calibration] [--no-settings] [--dump-keys] [--calibrate] [--press 'K1|K2|...']
 ```
+
+`--profiles DIR` loads instrument profiles from another directory instead of `profiles/`. `--valves` is a bitmask:
+1 = F trigger, 2 = Gb trigger.
 
 `--wav` renders the current note offline with the same synthesizer (no window, no sound card), which is handy for
 listening tests and for diffing against recordings of a real horn. Example, tenor, 2nd partial, 1st position:
