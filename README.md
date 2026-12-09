@@ -1,6 +1,7 @@
 # SlideLab
 
 [![CI](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml/badge.svg)](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml)
+[![License: GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.4.2-blue)
 ![Language: C99 + SDL2](https://img.shields.io/badge/language-C99%20%2B%20SDL2-555555)
 
@@ -295,5 +296,8 @@ Fedora 45, but nobody has listened to it critically yet; see
 
 ## License and credits
 
-No license file has been added to this repository yet, so all rights are
-reserved by Reedman27 until one is. © 2026 Reedman27.
+SlideLab is released under the [GNU General Public License, version 2](LICENSE)
+(`GPL-2.0-only`). © 2026 Reedman27.
+
+- Window, input and audio by [SDL2](https://www.libsdl.org/) (zlib) and text
+  rendering by SDL2_ttf (zlib).
