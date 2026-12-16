@@ -1,5 +1,7 @@
 # SlideLab
 
+> **If you are reading this on Forgejo, you cannot commit or do anything here, as these repositories are mirrors. Go to [https://github.com/Reedman27/slidelab](https://github.com/Reedman27/slidelab) instead.**
+
 [![CI](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml/badge.svg)](https://github.com/Reedman27/slidelab/actions/workflows/ci.yml)
 [![License: GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.4.2-blue)
