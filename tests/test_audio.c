@@ -439,6 +439,18 @@ static void test_not_staticy(void)
     }
 }
 
+/* The lowest rate callers may ask for must be the rate the synth really runs at: when it silently used 48000
+ * instead, a WAV file with an 8000 Hz header played the note six times too low. */
+static void test_lowest_sample_rate(void)
+{
+    static float buf[SYNTH_MIN_RATE];
+    Synth s;
+    SynthParams p = base(233.08);
+    synth_init(&s, SYNTH_MIN_RATE);
+    synth_render(&s, &p, buf, SYNTH_MIN_RATE);
+    CHECK_NEAR(analysis_estimate_freq(buf + 4000, 4000, SYNTH_MIN_RATE, 150.0, 350.0), 233.08, 1.0);
+}
+
 int main(void)
 {
     test_silence();
@@ -458,6 +470,7 @@ int main(void)
     test_block_size_independence();
     test_pipeline_matches_pitch_engine();
     test_wav_writer();
+    test_lowest_sample_rate();
     test_analysis_selfcheck();
     test_not_staticy();
     TEST_DONE();

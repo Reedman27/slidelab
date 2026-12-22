@@ -60,7 +60,7 @@ void synth_reset(Synth *s)
 void synth_init(Synth *s, double sample_rate)
 {
     memset(s, 0, sizeof *s);
-    s->sr = sample_rate > 8000.0 ? sample_rate : 48000.0;
+    s->sr = sample_rate >= SYNTH_MIN_RATE ? sample_rate : 48000.0;
     synth_reset(s);
 }
 

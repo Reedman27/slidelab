@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Fixed:** `--sample-rate` of 8000 Hz or less gave the wrong pitch. The synth quietly ran at 48000 Hz while the WAV
+  header kept the requested rate, so Bb3 at 8000 Hz played six times too low (19.4 Hz instead of 233 Hz). 8000 now
+  works, and rates outside 8000..192000 are refused with a clear message and exit code 2.
+- **Fixed:** `--seconds nan` crashed and `--seconds inf` reported success. Values outside 0..3600 are now refused.
+- **Fixed:** `--slide nan` rendered at "nan Hz"; it now counts as slide position 0.
+- **Fixed:** a failed write of a settings, keys or calibration file left the temporary file open.
 - **Fixed: did not compile on Fedora 45** (SDL2_ttf 2.24). `include/ui.h` declared
   `typedef struct _TTF_Font TTF_Font;` itself, guessing SDL_ttf's private struct name; SDL2_ttf 2.24 renamed it to
   `struct TTF_Font`, so the two declarations conflicted ("conflicting types for 'TTF_Font'"). `ui.h` now includes

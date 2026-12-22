@@ -11,6 +11,9 @@
 #include "ui.h"
 #include "wavio.h"
 
+#define MAX_RATE        192000
+#define MAX_WAV_SECONDS 3600     /* the whole note is held in memory before it is written */
+
 static const char *k_profile_files[] = {
     "alto_eb.json", "tenor_bb.json", "tenor_f.json", "bass_independent.json", "bass_dependent.json", NULL
 };
@@ -91,7 +94,7 @@ static int render_wav(App *app, const char *path, double seconds, int sample_rat
     n_tail = (size_t)(0.6 * sample_rate);
     total = n_on + n_tail;
     buf = (float *)malloc(total * sizeof *buf);
-    if (!buf) return 1;
+    if (!buf) { fprintf(stderr, "slidelab: not enough memory to render %.1f s\n", seconds); return 1; }
     while (done < total) {
         size_t m = total - done < 512 ? total - done : 512;
         p.gate = done < n_on;
@@ -160,6 +163,16 @@ int main(int argc, char **argv)
         fprintf(stderr, "slidelab: --audio-buffer must be 32..8192 frames (got %d)\n", opt_buffer);
         return 2;
     }
+    /* Below SYNTH_MIN_RATE the synth would run at 48000 while the file or device used the lower rate: wrong pitch. */
+    if (opt_rate < SYNTH_MIN_RATE || opt_rate > MAX_RATE) {
+        fprintf(stderr, "slidelab: --sample-rate must be %d..%d Hz (got %d)\n", SYNTH_MIN_RATE, MAX_RATE, opt_rate);
+        return 2;
+    }
+    /* Written so that NaN is refused too: every comparison with NaN is false. 0 means "use the default". */
+    if (!(opt_seconds >= 0.0 && opt_seconds <= MAX_WAV_SECONDS)) {
+        fprintf(stderr, "slidelab: --seconds must be 0..%d (got %g)\n", MAX_WAV_SECONDS, opt_seconds);
+        return 2;
+    }
 
     dir = find_profile_dir(profile_arg);
     if (!dir) { fprintf(stderr, "slidelab: cannot find instrument profiles (use --profiles DIR or SLIDELAB_PROFILES)\n"); return 1; }
@@ -207,7 +220,7 @@ int main(int argc, char **argv)
     app.sound_latched = opt_sound;
     start_play = app.play;                      /* what the session started with: only real changes get saved */
 
-    if (wav) return render_wav(&app, wav, opt_seconds, opt_rate > 0 ? opt_rate : 48000) ? 1 : 0;
+    if (wav) return render_wav(&app, wav, opt_seconds, opt_rate) ? 1 : 0;
 
     if (ui_init(&ui, shot != NULL, err, sizeof err) != 0) {
         fprintf(stderr, "slidelab: %s\n", err);

@@ -78,12 +78,15 @@ int config_write_text(const char *path, const char *text, char *err, size_t errc
 {
     char tmp[720];
     FILE *f;
+    int ok;
     if (strlen(path) + 5 >= sizeof tmp) return fail(err, errcap, "path too long%s", NULL);
     if (strchr(path, '/') && make_dirs(path) != 0) return fail(err, errcap, "cannot create directory for %s", path);
     snprintf(tmp, sizeof tmp, "%s.tmp", path);
     f = fopen(tmp, "wb");
     if (!f) return fail(err, errcap, "cannot write %s", tmp);
-    if (fputs(text, f) < 0 || fclose(f) != 0) { remove(tmp); return fail(err, errcap, "write error %s", tmp); }
+    ok = fputs(text, f) >= 0;
+    if (fclose(f) != 0) ok = 0;                 /* always close, also after a failed write */
+    if (!ok) { remove(tmp); return fail(err, errcap, "write error %s", tmp); }
 #ifdef _WIN32
     remove(path);
 #endif

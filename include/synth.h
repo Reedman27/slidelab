@@ -51,6 +51,9 @@ typedef struct Synth {
 } Synth;
 
 void synth_params_default(SynthParams *p);
+/* Rates below SYNTH_MIN_RATE are not supported: the synth falls back to 48000 Hz. Callers that write the rate
+ * down elsewhere (WAV header, audio device) must refuse such a rate themselves, or the note plays at the wrong pitch. */
+#define SYNTH_MIN_RATE 8000
 void synth_init(Synth *s, double sample_rate);
 void synth_reset(Synth *s);
 

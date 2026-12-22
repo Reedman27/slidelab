@@ -9,6 +9,7 @@ int main(void)
     if (!load_profile("tenor_bb.json", &t) || !load_profile("alto_eb.json", &a)) return 1;
 
     CHECK_NEAR(slide_clamp(-3), 0, 0); CHECK_NEAR(slide_clamp(7), 1, 0); CHECK_NEAR(slide_clamp(0.3), 0.3, 0);
+    CHECK(slide_clamp(NAN) == 0.0);
     CHECK_NEAR(slide_physical_m(&t, 0), 0, 1e-12);
     CHECK_NEAR(slide_physical_m(&t, 1), t.slide_travel_m, 1e-12);
     /* plausible real-world 7th position distance for a tenor: 55..65 cm */
